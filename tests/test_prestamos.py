@@ -13,6 +13,7 @@ HOY = date(2026, 11, 2)
 
 @pytest.fixture
 def mundo():
+    """Catálogo, multas y servicio listos para prestar."""
     catalogo = Catalogo()
     for numero in range(1, 6):
         catalogo.agregar_libro(Libro(f"L{numero}", f"Libro {numero}", "Autora Uno"))
@@ -25,12 +26,14 @@ def mundo():
 
 
 def test_el_prestamo_dura_catorce_dias(mundo):
+    """El prestamo dura catorce dias."""
     _, _, servicio = mundo
     prestamo = servicio.prestar("S01", "L1", HOY)
     assert prestamo.fecha_limite == date(2026, 11, 16)
 
 
 def test_maximo_tres_libros_a_la_vez(mundo):
+    """Maximo tres libros a la vez."""
     _, _, servicio = mundo
     servicio.prestar("S01", "L1", HOY)
     servicio.prestar("S01", "L2", HOY)
@@ -41,6 +44,7 @@ def test_maximo_tres_libros_a_la_vez(mundo):
 
 
 def test_con_multa_pendiente_no_se_presta(mundo):
+    """Con multa pendiente no se presta."""
     _, multas, servicio = mundo
     multas.registrar("S01", "L9", 15)
     with pytest.raises(ErrorBiblioteca, match="multas pendientes"):
@@ -50,6 +54,7 @@ def test_con_multa_pendiente_no_se_presta(mundo):
 
 
 def test_libro_apartado_por_otro_no_se_presta(mundo):
+    """Libro apartado por otro no se presta."""
     catalogo, _, servicio = mundo
     catalogo.apartar("S02", "L1")
     with pytest.raises(ErrorBiblioteca, match="apartado"):
@@ -60,6 +65,7 @@ def test_libro_apartado_por_otro_no_se_presta(mundo):
 
 
 def test_libro_de_consulta_nunca_sale(mundo):
+    """Libro de consulta nunca sale."""
     _, _, servicio = mundo
     with pytest.raises(ErrorBiblioteca, match="consulta"):
         servicio.prestar("S01", "C1", HOY)
@@ -67,6 +73,7 @@ def test_libro_de_consulta_nunca_sale(mundo):
 
 
 def test_un_libro_prestado_no_se_presta_a_otro(mundo):
+    """Un libro prestado no se presta a otro."""
     _, _, servicio = mundo
     servicio.prestar("S01", "L1", HOY)
     with pytest.raises(ErrorBiblioteca, match="ya está prestado"):
@@ -74,6 +81,7 @@ def test_un_libro_prestado_no_se_presta_a_otro(mundo):
 
 
 def test_devolucion_tardia_genera_multa_y_bloquea(mundo):
+    """Devolucion tardia genera multa y bloquea."""
     _, multas, servicio = mundo
     servicio.prestar("S01", "L1", HOY)
     multa = servicio.devolver("S01", "L1", date(2026, 11, 21))
@@ -84,6 +92,7 @@ def test_devolucion_tardia_genera_multa_y_bloquea(mundo):
 
 
 def test_devolver_a_tiempo_libera_el_libro_sin_multa(mundo):
+    """Devolver a tiempo libera el libro sin multa."""
     _, multas, servicio = mundo
     servicio.prestar("S01", "L1", HOY)
     assert servicio.devolver("S01", "L1", date(2026, 11, 16)) == 0
@@ -92,12 +101,14 @@ def test_devolver_a_tiempo_libera_el_libro_sin_multa(mundo):
 
 
 def test_no_se_puede_devolver_lo_que_no_se_tiene(mundo):
+    """No se puede devolver lo que no se tiene."""
     _, _, servicio = mundo
     with pytest.raises(ErrorBiblioteca, match="no tiene prestado"):
         servicio.devolver("S01", "L1", HOY)
 
 
 def test_resumen_del_socio(mundo):
+    """Resumen del socio."""
     _, _, servicio = mundo
     assert servicio.resumen_socio("S01") == "Marina Quintero: sin libros prestados."
     servicio.prestar("S01", "L1", HOY)
