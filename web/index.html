@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca 3D · Mostrador</title>
+  <meta name="description" content="Mostrador de préstamos de una biblioteca escolar en 3D. Las reglas corren en Python dentro del navegador.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='10' width='12' height='44' rx='2' fill='%231f5f4a'/%3E%3Crect x='24' y='14' width='10' height='40' rx='2' fill='%23c9a227'/%3E%3Crect x='37' y='8' width='13' height='46' rx='2' transform='rotate(8 43 31)' fill='%238c2f39'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="escena" aria-hidden="true"></div>
+
+  <header class="barra">
+    <div class="marca">
+      <span class="marca__logo" aria-hidden="true">▮▮▯</span>
+      <div>
+        <h1>Biblioteca 3D</h1>
+        <p>Mostrador de préstamos</p>
+      </div>
+    </div>
+    <div class="fecha" role="group" aria-label="Fecha del mostrador">
+      <span class="fecha__etiqueta">Hoy</span>
+      <strong id="hoy">—</strong>
+      <button type="button" data-avanzar="1">+1 día</button>
+      <button type="button" data-avanzar="7">+7 días</button>
+      <button type="button" id="reiniciar" class="secundario">Reiniciar</button>
+    </div>
+    <ul class="leyenda" aria-label="Qué significa cada color">
+      <li><i class="punto disponible"></i>En estante</li>
+      <li><i class="punto prestado"></i>Prestado</li>
+      <li><i class="punto vencido"></i>Vencido</li>
+      <li><i class="punto apartado"></i>Apartado</li>
+      <li><i class="punto consulta"></i>Consulta</li>
+    </ul>
+  </header>
+
+  <aside class="panel" aria-label="Detalle">
+    <nav class="pestanas" role="tablist">
+      <button type="button" role="tab" id="tab-libro" aria-selected="true" aria-controls="vista-libro">Libro</button>
+      <button type="button" role="tab" id="tab-socios" aria-selected="false" aria-controls="vista-socios">Socios</button>
+      <button type="button" role="tab" id="tab-reglas" aria-selected="false" aria-controls="vista-reglas">Reglas</button>
+    </nav>
+
+    <section id="vista-libro" role="tabpanel" aria-labelledby="tab-libro">
+      <div id="libro-vacio" class="vacio">
+        <p><strong>Toca un libro</strong> en los estantes para ver su ficha.</p>
+        <p class="pista">Arrastra para girar · rueda o pellizco para acercar.</p>
+        <label class="buscar">Buscar por título
+          <input id="buscar" type="search" placeholder="páramo, cálculo…" autocomplete="off">
+        </label>
+        <ul id="resultados" class="resultados"></ul>
+      </div>
+      <div id="libro-ficha" hidden>
+        <p class="codigo" id="ficha-codigo"></p>
+        <h2 id="ficha-titulo"></h2>
+        <p class="autor" id="ficha-autor"></p>
+        <p><span id="ficha-estado" class="chip"></span> <span id="ficha-categoria" class="categoria"></span></p>
+        <dl id="ficha-datos" class="datos"></dl>
+        <label class="socio-elegir">Socio
+          <select id="ficha-socio"></select>
+        </label>
+        <div class="acciones" id="ficha-acciones"></div>
+        <button type="button" class="enlace" id="vista-general">← Vista general</button>
+      </div>
+    </section>
+
+    <section id="vista-socios" role="tabpanel" aria-labelledby="tab-socios" hidden>
+      <ul id="lista-socios" class="socios"></ul>
+    </section>
+
+    <section id="vista-reglas" role="tabpanel" aria-labelledby="tab-reglas" hidden>
+      <p>Estas reglas no viven en la página: las aplica el código Python del paquete <code>biblioteca</code>, que corre aquí mismo en tu navegador.</p>
+      <ol id="lista-reglas" class="reglas"></ol>
+      <p class="pista" id="version-python"></p>
+    </section>
+  </aside>
+
+  <section class="bitacora" aria-label="Bitácora del mostrador">
+    <h2>Bitácora</h2>
+    <ol id="bitacora" aria-live="polite"></ol>
+  </section>
+
+  <div id="cargando" class="cargando" role="status">
+    <div class="cargando__caja">
+      <div class="cargando__libros" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p id="cargando-texto">Preparando la biblioteca…</p>
+      <p class="pista">La primera vez descarga Python para el navegador (unos segundos).</p>
+    </div>
+  </div>
+
+  <noscript><p class="sin-js">Esta página necesita JavaScript para dibujar la biblioteca.</p></noscript>
+</body>
+</html>
