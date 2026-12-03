@@ -1,0 +1,12 @@
+[project]
+name = "biblioteca"
+version = "1.0.0"
+description = "Préstamos, devoluciones y multas de una biblioteca escolar, con mostrador en 3D."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Luis Fernando Martínez González" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
