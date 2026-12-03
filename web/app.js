@@ -49,7 +49,7 @@ escena.background = new THREE.Color("#2a2420");
 escena.fog = new THREE.Fog("#2a2420", 14, 30);
 
 const camara = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 80);
-const VISTA_GENERAL = { posicion: new THREE.Vector3(0, 4.2, 8.6), objetivo: new THREE.Vector3(0, 1.2, -1.2) };
+const VISTA_GENERAL = { posicion: new THREE.Vector3(1.3, 4.3, 9.4), objetivo: new THREE.Vector3(1.3, 1.2, -1.2) };
 camara.position.copy(VISTA_GENERAL.posicion);
 
 const controles = new OrbitControls(camara, renderer.domElement);
@@ -230,7 +230,7 @@ function crearEstante(categoria, indice, total, fichas) {
       const grosor = 0.045 + Math.random() * 0.05;
       const alto = 0.3 + Math.random() * 0.14;
       const material = relleno.clone();
-      material.color = new THREE.Color(paleta[Math.floor(Math.random() * paleta.length)]).multiplyScalar(0.55 + Math.random() * 0.25);
+      material.color = new THREE.Color(paleta[Math.floor(Math.random() * paleta.length)]).multiplyScalar(0.32 + Math.random() * 0.2);
       const m = new THREE.Mesh(new THREE.BoxGeometry(grosor, alto, 0.24 + Math.random() * 0.06), material);
       m.position.set(x + grosor / 2, y + alto / 2, 0.02);
       m.rotation.z = Math.random() < 0.08 ? 0.12 : 0;
@@ -300,7 +300,7 @@ function aplicarEstado(nuevo) {
     libro.ficha = ficha;
     const fuera = ficha.estado === "prestado" || ficha.estado === "vencido";
     libro.objetivo.z = fuera ? 0.55 : ficha.estado === "apartado" ? 0.09 : 0.03;
-    libro.objetivo.opacidad = fuera ? 0.22 : 1;
+    libro.objetivo.opacidad = ficha.estado === "vencido" ? 0.6 : fuera ? 0.22 : 1;
     libro.cinta.visible = ficha.estado === "apartado";
     for (const material of libro.materiales) {
       material.transparent = fuera;
@@ -411,7 +411,7 @@ function mostrarFicha(codigo, volar = true) {
     const destino = new THREE.Vector3();
     malla.getWorldPosition(destino);
     const haciaCentro = new THREE.Vector3(0, destino.y, 0.8).sub(destino).normalize();
-    volarA(destino.clone().add(haciaCentro.multiplyScalar(1.7)).add(new THREE.Vector3(0, 0.25, 0)), destino);
+    volarA(destino.clone().add(haciaCentro.multiplyScalar(2.3)).add(new THREE.Vector3(0, 0.25, 0)), destino);
   }
 }
 
